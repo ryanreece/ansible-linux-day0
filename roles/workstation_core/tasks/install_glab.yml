@@ -1,0 +1,76 @@
+---
+- name: Install GitLab CLI from the Fedora or Arch repositories
+  become: true
+  ansible.builtin.package:
+    name: glab
+    state: present
+  when: ansible_facts['distribution'] == 'Fedora' or ansible_facts['os_family'] == 'Archlinux'
+
+- name: Install GitLab CLI from the upstream Linux release
+  when: ansible_facts['distribution'] != 'Fedora' and ansible_facts['os_family'] != 'Archlinux'
+  vars:
+    glab_architectures:
+      x86_64: amd64
+      aarch64: arm64
+      i386: '386'
+      i686: '386'
+      armv6l: armv6
+      armv7l: armv6
+      ppc64le: ppc64le
+      s390x: s390x
+    glab_release_url: "https://gitlab.com/gitlab-org/cli/-/releases/v{{ glab_version }}/downloads"
+    glab_archive: "glab_{{ glab_version }}_linux_{{ glab_architectures[ansible_facts['architecture']] }}.tar.gz"
+  block:
+    - name: Check that GitLab publishes a binary for this architecture
+      ansible.builtin.assert:
+        that: ansible_facts['architecture'] in glab_architectures
+        fail_msg: "GitLab CLI has no configured Linux release asset for {{ ansible_facts['architecture'] }}."
+
+    - name: Read the installed upstream GitLab CLI version
+      ansible.builtin.command: /usr/local/bin/glab --version
+      register: glab_installed
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Deploy the selected GitLab CLI release
+      when:
+        - glab_installed.rc != 0 or glab_installed.stdout.split()[2:3] != [glab_version]
+        - not ansible_check_mode
+      block:
+        - name: Create a temporary directory for the GitLab CLI release
+          ansible.builtin.tempfile:
+            state: directory
+            prefix: glab-
+          register: glab_download_dir
+
+        - name: Download and verify the GitLab CLI release archive
+          ansible.builtin.get_url:
+            url: "{{ glab_release_url }}/{{ glab_archive }}"
+            checksum: "sha256:{{ glab_release_url }}/checksums.txt"
+            dest: "{{ glab_download_dir.path }}/{{ glab_archive }}"
+            mode: '0600'
+
+        - name: Extract the GitLab CLI binary
+          ansible.builtin.unarchive:
+            src: "{{ glab_download_dir.path }}/{{ glab_archive }}"
+            dest: "{{ glab_download_dir.path }}"
+            remote_src: true
+            include:
+              - bin/glab
+
+        - name: Install the GitLab CLI binary under /usr/local/bin
+          become: true
+          ansible.builtin.copy:
+            src: "{{ glab_download_dir.path }}/bin/glab"
+            dest: /usr/local/bin/glab
+            remote_src: true
+            owner: root
+            group: root
+            mode: '0755'
+      always:
+        - name: Remove temporary GitLab CLI release files
+          ansible.builtin.file:
+            path: "{{ glab_download_dir.path }}"
+            state: absent
+          when: glab_download_dir.path is defined

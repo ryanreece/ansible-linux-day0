@@ -289,11 +289,16 @@ workstations.
 | ProxyChains-NG | [`install_proxychains_ng.yml`](roles/workstation_core/tasks/install_proxychains_ng.yml) | `install_proxychains_ng` |
 | LazyDocker | [`install_lazydocker.yml`](roles/workstation_core/tasks/install_lazydocker.yml) | `install_lazydocker` |
 | LazyGit | [`install_lazygit.yml`](roles/workstation_core/tasks/install_lazygit.yml) | `install_lazygit` |
+| GitLab CLI (glab) | [`install_glab.yml`](roles/workstation_core/tasks/install_glab.yml) | `install_glab` |
 | Minicom | [`install_minicom.yml`](roles/workstation_core/tasks/install_minicom.yml) | `install_minicom` |
 | Vault CLI and SSH signing helper (opt-in) | [`install_vault.yml`](roles/workstation_core/tasks/install_vault.yml) | `install_vault` |
 | Terraform | [`install_terraform.yml`](roles/workstation_core/tasks/install_terraform.yml) | `install_terraform` |
 | Terragrunt | [`install_terragrunt.yml`](roles/workstation_core/tasks/install_terragrunt.yml) | `install_terragrunt` |
 | PowerShell | [`install_powershell.yml`](roles/workstation_core/tasks/install_powershell.yml) | `install_powershell` |
+
+The `glab` tag installs the distro package on Fedora and Arch. Other Linux
+workstations, including Debian, Ubuntu, and RHEL derivatives, use the
+checksum-verified GitLab release selected by `glab_version`.
 
 Ruby is enabled by default with `install_ruby`. On Fedora, the `ruby` tag
 installs system Ruby, development headers, GCC, and Make for native gem

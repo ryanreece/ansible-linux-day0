@@ -122,6 +122,14 @@
   when: install_lazygit | default(true)
   tags: lazygit
 
+- name: Install GitLab CLI
+  ansible.builtin.include_tasks:
+    file: install_glab.yml
+    apply:
+      tags: glab
+  when: install_glab | default(true)
+  tags: glab
+
 - name: Install minicom
   ansible.builtin.include_tasks:
     file: install_minicom.yml
