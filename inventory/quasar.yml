@@ -1,0 +1,11 @@
+# quasar: Dell Pro Max with GB10 (DGX OS, arm64), the local inference host.
+# DGX OS updates are a planned change (a newer kernel is offered), so nothing
+# here may upgrade packages, now or unattended.
+linux:
+  hosts:
+    quasar:
+      ansible_host: 10.128.0.101
+      install_package_upgrades: false
+      install_server_package_upgrades: false
+      install_server_unattended_updates: false
+      install_ssh_key: false

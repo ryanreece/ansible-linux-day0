@@ -9,7 +9,7 @@
 - name: Download and unarchive AWS CLIv2
   become: true
   ansible.builtin.unarchive:
-    src: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+    src: https://awscli.amazonaws.com/awscli-exe-linux-{{ ansible_facts['architecture'] }}.zip
     dest: /tmp
     remote_src: true
   when: not aws_cli.stat.exists

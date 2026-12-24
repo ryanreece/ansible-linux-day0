@@ -18,7 +18,9 @@
   become: true
   ansible.builtin.apt:
     upgrade: dist
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - install_package_upgrades | default(true) | bool
   tags: packages
 
 - name: Install terminal packages for Debian os families
