@@ -4,7 +4,7 @@
 linux:
   hosts:
     quasar:
-      ansible_host: 10.128.0.101
+      ansible_host: quasar.trust.int.reece.ai
       install_package_upgrades: false
       install_server_package_upgrades: false
       install_server_unattended_updates: false
